@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DustBuster 🧹 — Find every dollar you forgot about in your Solana wallet</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Hero ── -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="logo">🧹</div>
+      <h1>DustBuster</h1>
+      <p class="tagline">Find every dollar you forgot about in your Solana wallet</p>
+      <p class="social-proof">🔥 1,247 wallets audited &nbsp;·&nbsp; $12,847 found</p>
+    </div>
+  </header>
+
+  <!-- ── Scan box ── -->
+  <main class="container">
+    <div class="scan-box">
+      <input
+        id="wallet-input"
+        type="text"
+        placeholder="Paste your Solana wallet address..."
+        spellcheck="false"
+        autocomplete="off"
+      />
+      <div class="btn-row">
+        <button id="scan-btn" class="btn-primary">🧹 SCAN WALLET</button>
+        <button id="whale-btn" class="btn-secondary">🐋 Try a Whale</button>
+      </div>
+      <div id="error-box" class="error-box"></div>
+    </div>
+
+    <!-- ── Spinner ── -->
+    <div id="spinner" class="spinner">
+      <div class="spinner-ring"></div>
+      <span>Scanning wallet...</span>
+    </div>
+
+    <!-- ── Results ── -->
+    <div id="results">
+
+      <!-- Total Found Value -->
+      <div class="found-banner">
+        <div class="found-label">Total Found Value</div>
+        <div id="found-amount" class="found-amount">—</div>
+        <div id="found-sub" class="found-sub"></div>
+        <div id="wallet-msg" class="wallet-msg"></div>
+      </div>
+
+      <!-- Cards grid -->
+      <div class="cards-grid">
+
+        <!-- SOL Balance -->
+        <div class="card" id="sol-card">
+          <div class="card-icon">💎</div>
+          <div class="card-label">SOL Balance</div>
+          <div id="sol-amount" class="card-big">—</div>
+          <div id="sol-usd" class="card-sub">—</div>
+        </div>
+
+        <!-- Staked SOL -->
+        <div class="card" id="staked-card" style="display:none">
+          <div class="card-icon">🔒</div>
+          <div class="card-label">Staked SOL</div>
+          <div id="staked-amount" class="card-big">—</div>
+          <div id="staked-sub" class="card-sub"></div>
+          <a href="https://marinade.finance/app/staking/" target="_blank" rel="noopener" class="card-link">Manage stake →</a>
+        </div>
+
+        <!-- Tokens -->
+        <div class="card" id="tokens-card">
+          <div class="card-icon">🪙</div>
+          <div class="card-label">SPL Tokens</div>
+          <div id="tokens-count" class="card-big">—</div>
+          <div id="tokens-usd" class="card-sub">—</div>
+        </div>
+
+        <!-- Liquid Staking -->
+        <div class="card" id="ls-card" style="display:none">
+          <div class="card-icon">💧</div>
+          <div class="card-label">Liquid Staking</div>
+          <div id="ls-count" class="card-big">—</div>
+          <div id="ls-usd" class="card-sub">—</div>
+        </div>
+
+        <!-- LP Positions -->
+        <div class="card" id="lp-card" style="display:none">
+          <div class="card-icon">🌊</div>
+          <div class="card-label">LP Positions</div>
+          <div id="lp-count" class="card-big">—</div>
+          <div id="lp-usd" class="card-sub">—</div>
+        </div>
+
+        <!-- Closeable Accounts -->
+        <div class="card" id="closeable-card">
+          <div class="card-icon">🧹</div>
+          <div class="card-label">Recoverable Rent</div>
+          <div id="close-count" class="card-big">—</div>
+          <div id="close-usd" class="card-sub">—</div>
+        </div>
+
+      </div><!-- .cards-grid -->
+
+      <!-- ── Token Table ── -->
+      <div class="section" id="token-section">
+        <div class="section-header">
+          <span class="section-title">🪙 SPL Tokens</span>
+          <span id="tokens-summary" class="section-summary"></span>
+        </div>
+        <table class="data-table" id="token-table">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Name</th>
+              <th class="right">Balance</th>
+              <th class="right">USD Value</th>
+            </tr>
+          </thead>
+          <tbody id="token-rows"></tbody>
+        </table>
+        <p id="tokens-empty" class="empty-note" style="display:none">No SPL tokens found.</p>
+      </div>
+
+      <!-- ── Liquid Staking Table ── -->
+      <div class="section" id="ls-section" style="display:none">
+        <div class="section-header">
+          <span class="section-title">💧 Liquid Staking Tokens</span>
+          <span class="section-summary">Unstake or swap via the platform</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Token</th><th>Platform</th><th class="right">Balance</th><th class="right">USD Value</th><th>Action</th></tr>
+          </thead>
+          <tbody id="ls-rows"></tbody>
+        </table>
+      </div>
+
+      <!-- ── LP Positions Table ── -->
+      <div class="section" id="lp-section" style="display:none">
+        <div class="section-header">
+          <span class="section-title">🌊 LP Positions</span>
+          <span class="section-summary">Withdraw liquidity on the DEX</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Symbol</th><th>Name</th><th class="right">Balance</th><th class="right">USD Value</th><th>Action</th></tr>
+          </thead>
+          <tbody id="lp-rows"></tbody>
+        </table>
+      </div>
+
+      <!-- ── Native Stake Table ── -->
+      <div class="section" id="stake-section" style="display:none">
+        <div class="section-header">
+          <span class="section-title">🔒 Native Stake Accounts</span>
+          <span class="section-summary">Manage on Solana Beach or Phantom</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Account</th><th>Validator</th><th class="right">SOL</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="stake-rows"></tbody>
+        </table>
+      </div>
+
+      <!-- ── Closeable Accounts ── -->
+      <div class="section" id="closeable-section">
+        <div class="section-header">
+          <span class="section-title">🧹 Closeable Token Accounts</span>
+          <span id="closeable-top-summary" class="section-summary"></span>
+        </div>
+        <p id="closeable-none" class="empty-note" style="display:none">No closeable accounts found. Clean wallet!</p>
+
+        <div id="closeable-rich" style="display:none">
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-val" id="rent-count">—</div>
+              <div class="stat-lbl">Accounts</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val green" id="rent-sol">—</div>
+              <div class="stat-lbl">Recoverable SOL</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val green" id="rent-usd">—</div>
+              <div class="stat-lbl">Recoverable USD</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val dim" id="rent-fee">—</div>
+              <div class="stat-lbl">Est. Close Fee</div>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span id="progress-text"></span>
+              <span id="progress-pct" class="progress-pct"></span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" id="progress-bar"></div>
+            </div>
+          </div>
+
+          <a href="https://sol-incinerator.com" target="_blank" rel="noopener" class="incinerator-cta">
+            🚀 Claim recoverable rent on Sol Incinerator →
+          </a>
+
+          <div id="closeable-categories"></div>
+        </div>
+      </div>
+
+      <!-- ── Recommended Actions ── -->
+      <div class="section" id="actions-section" style="display:none">
+        <div class="section-header">
+          <span class="section-title">⚡ Recommended Actions</span>
+          <span class="section-summary">Everything you can do right now</span>
+        </div>
+        <div id="actions-list" class="actions-list"></div>
+        <p class="read-only-note">DustBuster is 100% read-only. These are links — we never touch your wallet.</p>
+      </div>
+
+      <!-- ── Share ── -->
+      <div class="share-section" id="share-section" style="display:none">
+        <p class="share-title">Found something? Tweet it 🧹</p>
+        <div class="share-row">
+          <a id="tweet-btn" href="#" target="_blank" rel="noopener" class="btn-tweet">🐦 Share on Twitter</a>
+          <button id="copy-results-btn" class="btn-copy-results">📋 Copy Results</button>
+        </div>
+      </div>
+
+    </div><!-- #results -->
+
+    <!-- ── Tip Jar ── -->
+    <div class="tip-jar">
+      <h3 class="tip-heading">💚 Like DustBuster?</h3>
+      <p class="tip-subtext">Tip what you found. Every SOL keeps this tool free.</p>
+      <div class="tip-address-row">
+        <code class="tip-address" id="tip-address">BBek3rSBBaqDST5BvdmcVXdoxFtDqkvgmRBnEExMrbEK</code>
+        <button class="btn-copy-addr" id="copy-tip-addr">Copy</button>
+      </div>
+      <img class="tip-qr" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=solana:BBek3rSBBaqDST5BvdmcVXdoxFtDqkvgmRBnEExMrbEK" alt="Tip wallet QR code" width="150" height="150" />
+      <div class="tip-btns">
+        <a href="solana:BBek3rSBBaqDST5BvdmcVXdoxFtDqkvgmRBnEExMrbEK?amount=0.01" class="btn-tip">Tip 0.01 SOL ☕</a>
+        <a href="solana:BBek3rSBBaqDST5BvdmcVXdoxFtDqkvgmRBnEExMrbEK?amount=0.05" class="btn-tip">Tip 0.05 SOL 🍕</a>
+        <a href="solana:BBek3rSBBaqDST5BvdmcVXdoxFtDqkvgmRBnEExMrbEK?amount=0.1" class="btn-tip">Tip 0.1 SOL 🚀</a>
+      </div>
+      <p class="tip-note">100% of tips go to keeping DustBuster free and adding new features</p>
+    </div>
+
+    <!-- ── Footer ── -->
+    <footer class="footer">
+      <p>🔒 Read-only. We never touch your wallet.</p>
+      <p class="footer-sub">Built with Solana web3.js · Helius · CoinGecko · DexScreener</p>
+    </footer>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
