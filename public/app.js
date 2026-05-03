@@ -3,6 +3,16 @@
 const JUPITER_REFERRAL = 'Ht3Ak1r9L7zWVFUPdhgHdYxgdvatApZdwBX6b3b4ue6w';
 const TIP_WALLET       = 'BBek3rSBBaqDST5BvdmcVXdoxFtDqkvgmRBnEExMrbEK';
 
+// ─── Analytics ────────────────────────────────────────────────────────────
+
+console.log('DustBuster v1.0 — privacy-respecting analytics enabled');
+
+function track(eventName, props) {
+  if (typeof window.va === 'function') {
+    window.va('event', { name: eventName, ...(props ? { data: props } : {}) });
+  }
+}
+
 // ─── DOM refs ────────────────────────────────────────────────────────────
 
 const input     = document.getElementById('wallet-input');
@@ -18,7 +28,7 @@ const WHALE = 'FxteHmLwG9nk1eL4pjNve3Eub2goGkkz6g6TbvdmW46a';
 
 scanBtn.addEventListener('click', runScan);
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter') runScan(); });
-whaleBtn.addEventListener('click', () => { input.value = WHALE; runScan(); });
+whaleBtn.addEventListener('click', () => { track('whale_demo'); input.value = WHALE; runScan(); });
 
 // ─── Network ──────────────────────────────────────────────────────────────
 
@@ -26,6 +36,7 @@ async function runScan() {
   const address = input.value.trim();
   if (!address) return;
 
+  track('scan', { walletLength: address.length });
   setLoading(true);
   hideError();
   results.classList.remove('visible');
@@ -612,6 +623,25 @@ function renderCloseableCard(data) {
     : total > 0 ? `${formatSol(summary.totalRentSol, 4)} SOL recoverable` : 'None found';
   renderCloseableSection(data);
 }
+
+// ─── Analytics event delegation ──────────────────────────────────────────
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('a[href*="sol-incinerator.com"]')) {
+    track('click_incinerator');
+  }
+  if (e.target.closest('a[href*="jup.ag"]')) {
+    track('click_jupiter');
+  }
+  if (e.target.closest('#tweet-btn')) {
+    track('share_twitter');
+  }
+  const tipBtn = e.target.closest('.btn-tip');
+  if (tipBtn) {
+    const match = (tipBtn.getAttribute('href') || '').match(/amount=([\d.]+)/);
+    track('click_tip', match ? { amount: parseFloat(match[1]) } : {});
+  }
+});
 
 // ─── Copy to clipboard (event delegation) ────────────────────────────────
 
